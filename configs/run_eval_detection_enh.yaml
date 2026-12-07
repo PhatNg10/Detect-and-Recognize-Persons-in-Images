@@ -1,0 +1,5 @@
+# Config chạy: sinh dự đoán của một detector trên val + test (scripts/layer5_predict_detection.py)
+enhance: true             # chạy trên dataset/widerperson_enhanced (M2 phải là checkpoint train bản enhance)
+splits: [val, test]       # val để chọn ngưỡng F1, test để chấm điểm
+max_images: null          # giới hạn số ảnh mỗi split để chạy thử; null = tất cả
+warmup_images: 3          # số ảnh chạy trước để làm nóng, không tính vào thời gian

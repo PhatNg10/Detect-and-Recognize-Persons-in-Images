@@ -1,0 +1,5 @@
+# Config chạy: detector + DeepSORT trên MOT17 (scripts/layer4_track.py). Cặp với configs/deepsort.yaml.
+enhance: true             # enhance có điều kiện từng khung (M2 phải là checkpoint train bản enhance)
+sequences: [MOT17-09, MOT17-11]  # MOT17-09: camera đứng yên; MOT17-11: camera di chuyển
+max_frames: null          # giới hạn số khung mỗi sequence để chạy thử; null = tất cả
+save_video: true          # ghi video có vẽ box, ID và số người vào reports/tracking/

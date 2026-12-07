@@ -1,0 +1,8 @@
+# Config chạy: chấm Re-ID trên Market-1501 (scripts/layer5_evaluate_reid.py)
+reid_embedder: osnet      # default (MobileNetV2 của DeepSORT) | osnet
+osnet_weights: market     # chỉ dùng khi reid_embedder=osnet: market (cùng miền) | msmt17 (chéo miền)
+batch_size: 64            # số ảnh mỗi lần đưa qua mạng
+gpu: true                 # dùng GPU nếu có
+half: false               # half precision cho embedder default (chỉ có tác dụng trên GPU)
+max_query: null           # giới hạn số ảnh query để chạy thử; null = tất cả 3368 ảnh
+ranks: [1, 5, 10]         # các mức Rank-k của đường CMC cần báo cáo

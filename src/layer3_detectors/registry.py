@@ -21,3 +21,25 @@ def build_detector(model_cfg: dict | None = None, checkpoint_dir: Path | None = 
             raise ValueError("M2 cần --checkpoint (thư mục do scripts/layer3_train_m2_hog_svm.py tạo)")
         return HogSvmDetector.from_checkpoint(checkpoint_dir)
     raise ValueError(f"model không hợp lệ: {name}")
+
+
+def load_detector(config_path: Path | None, checkpoint_dir: Path | None, enhance: bool):
+    """Dùng chung cho script đánh giá (tầng 5) và tracking (tầng 4).
+
+    Trả về (detector, run_name, info). run_name đặt tên thư mục kết quả: M1 là m1_hog_opencv_<raw|enh>,
+    M2 là tên thư mục checkpoint. Enhance đi theo cặp: checkpoint train trên bản nào thì chỉ được chạy
+    với cùng bản đó, lệch thì báo lỗi.
+    """
+    if checkpoint_dir is not None:
+        ckpt_run = yaml.safe_load((checkpoint_dir / CONFIG_FILE).read_text(encoding="utf-8"))["run"]
+        if bool(ckpt_run["enhance"]) != bool(enhance):
+            raise ValueError(f"{checkpoint_dir.name} train với enhance={ckpt_run['enhance']} "
+                             f"nhưng config chạy đặt enhance={enhance}")
+        det = build_detector(None, checkpoint_dir)
+        return det, checkpoint_dir.name, {"model": det.name, "checkpoint": checkpoint_dir.name, "enhance": enhance}
+    if config_path is None:
+        raise ValueError("Cần --config (M1) hoặc --checkpoint (M2)")
+    model_cfg = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    det = build_detector(model_cfg)
+    run_name = f"{det.name}_{'enh' if enhance else 'raw'}"
+    return det, run_name, {"model": det.name, "checkpoint": None, "enhance": enhance}

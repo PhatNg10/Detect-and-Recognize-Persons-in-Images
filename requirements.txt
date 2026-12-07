@@ -1,4 +1,12 @@
-opencv-python>=4.10,<5
+# Tầng 1-3
+opencv-python>=4.10,<5        # OpenCV 5 bỏ cv2.HOGDescriptor khỏi gói chính (M1, M2 cần HOG)
 numpy>=2.5.2
 pyyaml>=6.0.4
-scikit-learn>=1.3
+scikit-learn>=1.3             # LinearSVC cho M2
+# Tầng 4-5
+torch                          # trên Windows, bản có CUDA cài theo lệnh ở pytorch.org
+torchvision
+deep-sort-realtime>=1.3.2      # DeepSORT, embedder mặc định MobileNetV2
+setuptools<81                  # deep-sort-realtime còn import pkg_resources (setuptools >= 81 đã bỏ)
+torchreid>=0.2.5               # OSNet cho Re-ID
+trackeval @ git+https://github.com/JonathonLuiten/TrackEval.git  # bộ chấm MOTChallenge (HOTA, MOTA, IDF1)

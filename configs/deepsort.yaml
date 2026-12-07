@@ -1,0 +1,8 @@
+# Tham số DeepSORT (gói deep-sort-realtime), để giá trị mặc định của gói; dùng chung cho M1, M2, M3
+max_age: 30               # số khung một track được phép mất dấu trước khi bị xóa
+n_init: 3                 # số khung liên tiếp cần khớp để track được xác nhận
+max_iou_distance: 0.7     # ngưỡng chi phí IoU khi ghép (1 - IoU)
+max_cosine_distance: 0.2  # ngưỡng khoảng cách cosine giữa đặc trưng ngoại hình
+nn_budget: null           # số đặc trưng lưu cho mỗi track; null = không giới hạn
+half: true                # embedder chạy half precision (chỉ có tác dụng trên GPU)
+embedder_gpu: true        # embedder dùng GPU nếu có

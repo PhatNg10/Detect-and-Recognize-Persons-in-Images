@@ -1,0 +1,7 @@
+# Tham số bộ chấm detection (scripts/layer5_evaluate_detection.py), dùng chung cho M1, M2, M3
+iou_main: 0.5             # ngưỡng IoU của AP50, recall, MR^-2, ngưỡng F1 và đếm người
+iou_range: [0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95]  # các ngưỡng IoU của AP50_95 (COCO)
+mr_fppi_range: [0.01, 1.0]  # khoảng FPPI (box sai trên mỗi ảnh) để lấy trung bình miss rate (Caltech)
+mr_points: 9              # số mức FPPI chia đều theo log trong khoảng trên
+size_small: 32            # người nhỏ: diện tích box < size_small^2 (quy ước COCO)
+size_medium: 96           # người vừa: < size_medium^2; lớn: còn lại
