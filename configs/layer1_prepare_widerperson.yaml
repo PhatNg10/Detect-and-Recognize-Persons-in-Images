@@ -1,0 +1,11 @@
+# Tham số chuyển WIDER Person sang format YOLO (scripts/layer1_prepare_widerperson.py)
+seed: 0                   # seed xáo train chính thức trước khi tách val
+val_size: 1000            # số ảnh lấy từ train chính thức làm val
+min_box_side: 1           # bỏ box có rộng hoặc cao <= giá trị này (pixel, sau khi kẹp vào ảnh)
+fill_gray: 114            # mức xám tô vùng ignore (lớp 4) và crowd (lớp 5), dùng cho cả 3 kênh
+mask_mode: keep_persons   # keep_persons: tô box lớp 4-5 trừ phần box người, giữ mọi box người | full: tô cả box lớp 4-5
+masked_overlap_max: 0.5   # chỉ dùng khi mask_mode=full: bỏ box person có tỉ lệ diện tích nằm trong vùng xám lớn hơn giá trị này
+jpeg_quality: 95          # chất lượng JPEG khi ghi ảnh đã tô xám
+label_decimals: 6         # số chữ số thập phân trong file nhãn YOLO
+small_box_side: 32        # box có diện tích < small_box_side^2 tính là box nhỏ (theo quy ước COCO)
+sample_max_side: 1600     # cạnh dài tối đa của ảnh minh họa

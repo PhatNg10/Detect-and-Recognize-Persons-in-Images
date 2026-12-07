@@ -1,0 +1,37 @@
+# M2: HOG + linear SVM train lại trên tập train WIDER Person. Khối detect giống hệt M1.
+model: m2_hog_svm
+detect:
+  resize_long_side: null  # đưa cạnh dài ảnh về giá trị này trước khi quét; null = giữ nguyên cỡ
+  win_stride: 8           # bước trượt cửa sổ (pixel)
+  padding: 8              # viền đệm quanh ảnh khi quét (pixel)
+  scale: 1.05             # hệ số thu nhỏ giữa hai tầng của tháp ảnh
+  hit_threshold: 0.0      # chỉ giữ cửa sổ có điểm SVM lớn hơn giá trị này
+  nms_iou: 0.45           # NMS: bỏ box trùng box điểm cao hơn với IoU lớn hơn giá trị này
+train:
+  # mẫu dương
+  max_pos: 6000           # số box người tối đa lấy làm mẫu dương (chọn ngẫu nhiên theo seed)
+  pos_hflip: true         # thêm bản lật ngang của mỗi mẫu dương (gấp đôi số mẫu)
+  min_pos_height: 48      # bỏ box người thấp hơn giá trị này (pixel): phóng to quá nhiều thì HOG không còn ý nghĩa
+  max_pos_aspect: 1.0     # bỏ box có rộng/cao lớn hơn giá trị này (người ngồi, bị cắt ngang)
+  pos_fill: 0.75          # người chiếm tỉ lệ này chiều cao cửa sổ 64x128 (Dalal-Triggs: 96/128)
+  # mẫu âm ngẫu nhiên
+  neg_initial: 18000      # số cửa sổ âm ngẫu nhiên ban đầu
+  neg_min_height: 64      # chiều cao nhỏ nhất của cửa sổ âm (pixel)
+  neg_max_iou: 0.1        # cửa sổ âm phải có IoU với mọi box người nhỏ hơn giá trị này
+  neg_attempts_per_window: 20  # số lần thử vị trí ngẫu nhiên cho mỗi cửa sổ âm cần lấy
+  # SVM
+  svm_c: 0.01             # hệ số C của LinearSVC (nhỏ = lề rộng, chống overfit)
+  svm_max_iter: 5000      # số vòng lặp tối đa của LinearSVC
+  # hard negative mining
+  hnm_rounds: 1           # số vòng tìm mẫu âm khó rồi train lại
+  hnm_images: 500         # số ảnh train dùng để tìm mẫu âm khó mỗi vòng
+  hnm_max_iou: 0.3        # box dự đoán có IoU với mọi box người nhỏ hơn giá trị này tính là box sai
+  hnm_max_per_image: 30   # số box sai tối đa lấy từ một ảnh (điểm cao nhất trước)
+  hnm_max_total: 12000    # tổng số mẫu âm khó tối đa thêm vào mỗi vòng
+  hnm_detect:             # tham số quét khi tìm mẫu âm khó (thu nhỏ ảnh, bước lớn hơn cho nhanh)
+    resize_long_side: 800
+    win_stride: 8
+    padding: 8
+    scale: 1.1
+    hit_threshold: 0.0
+    nms_iou: 0.45

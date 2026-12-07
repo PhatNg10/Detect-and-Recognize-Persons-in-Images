@@ -1,0 +1,9 @@
+# Tham số enhance có điều kiện (scripts/layer2_enhance_dataset.py)
+seed: 0                   # seed chọn ảnh mẫu (giống tầng 1)
+dark_percentile: 12       # ngưỡng tối = percentile này của độ sáng (mean kênh L) trên tập train
+clip_limit: 2.0           # CLAHE clipLimit
+tile: 8                   # CLAHE tileGridSize = tile x tile
+jpeg_quality: 95          # chất lượng JPEG khi ghi ảnh đã enhance
+n_samples: 20             # số ảnh ghép trước|sau, lấy trong ảnh tối của train
+n_near_threshold: 5       # trong số đó, bao nhiêu ảnh có độ sáng gần ngưỡng nhất (phần còn lại chọn ngẫu nhiên theo seed)
+sample_height: 720        # chiều cao mỗi nửa ảnh ghép (pixel)

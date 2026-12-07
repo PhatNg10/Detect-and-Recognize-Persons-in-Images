@@ -1,0 +1,3 @@
+# Config chạy: train M2 một lần. Cặp với configs/m2_hog_svm.yaml (tham số riêng của mô hình).
+seed: 0                   # seed chọn mẫu dương, mẫu âm và ảnh tìm mẫu âm khó
+enhance: false            # true: train trên dataset/widerperson_enhanced (đánh giá cũng phải dùng bản enhance)

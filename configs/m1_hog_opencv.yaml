@@ -1,0 +1,9 @@
+# M1: HOG + SVM đã train sẵn của OpenCV (không train). Khối detect giống hệt M2 để so sánh công bằng.
+model: m1_hog_opencv
+detect:
+  resize_long_side: null  # đưa cạnh dài ảnh về giá trị này trước khi quét; null = giữ nguyên cỡ
+  win_stride: 8           # bước trượt cửa sổ (pixel)
+  padding: 8              # viền đệm quanh ảnh khi quét (pixel)
+  scale: 1.05             # hệ số thu nhỏ giữa hai tầng của tháp ảnh
+  hit_threshold: 0.0      # chỉ giữ cửa sổ có điểm SVM lớn hơn giá trị này
+  nms_iou: 0.45           # NMS: bỏ box trùng box điểm cao hơn với IoU lớn hơn giá trị này
