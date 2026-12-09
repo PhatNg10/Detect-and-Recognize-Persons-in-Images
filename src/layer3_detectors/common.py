@@ -57,6 +57,23 @@ def nms(dets: np.ndarray, iou_thr: float) -> np.ndarray:
     return dets[keep]
 
 
+def shrink_boxes(dets: np.ndarray, fw: float, fh: float) -> np.ndarray:
+    """Thu box quanh tâm: rộng x fw, cao x fh.
+
+    Cửa sổ HOG 64x128 có lề quanh người (người cao khoảng 96/128 px theo Dalal-Triggs), nên box trả về
+    rộng hơn box nhãn ôm sát người. Không thu thì một phát hiện đúng chỉ đạt IoU khoảng 0,47 với box nhãn,
+    dưới ngưỡng 0,5, và bị tính là sai.
+    """
+    if len(dets) == 0:
+        return dets
+    out = dets.copy()
+    cx, cy = (dets[:, 0] + dets[:, 2]) / 2, (dets[:, 1] + dets[:, 3]) / 2
+    hw, hh = (dets[:, 2] - dets[:, 0]) * fw / 2, (dets[:, 3] - dets[:, 1]) * fh / 2
+    out[:, 0], out[:, 2] = cx - hw, cx + hw
+    out[:, 1], out[:, 3] = cy - hh, cy + hh
+    return out
+
+
 def hog_detect(hog, img: np.ndarray, p: dict) -> np.ndarray:
     """Quét cửa sổ trượt trên tháp ảnh (image pyramid) rồi NMS.
 

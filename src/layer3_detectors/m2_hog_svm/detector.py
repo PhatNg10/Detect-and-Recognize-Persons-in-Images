@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import yaml
 
-from src.layer3_detectors.common import hog_detect, new_hog
+from src.layer3_detectors.common import hog_detect, new_hog, shrink_boxes
 
 WEIGHTS_FILE = "svm_detector.npy"  # vector [w_1..w_3780, bias], định dạng setSVMDetector của OpenCV
 CONFIG_FILE = "config.yaml"
@@ -24,4 +24,6 @@ class HogSvmDetector:
         return cls(cfg["model"], np.load(ckpt_dir / WEIGHTS_FILE))
 
     def predict(self, img: np.ndarray) -> np.ndarray:
-        return hog_detect(self.hog, img, self.params)
+        # quét và NMS trên cửa sổ đầy đủ, chỉ thu box ở đầu ra (hard negative mining lúc train dùng cửa sổ đầy đủ)
+        dets = hog_detect(self.hog, img, self.params)
+        return shrink_boxes(dets, self.params["box_shrink_w"], self.params["box_shrink_h"])

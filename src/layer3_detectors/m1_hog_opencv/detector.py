@@ -2,7 +2,7 @@
 import cv2
 import numpy as np
 
-from src.layer3_detectors.common import hog_detect, new_hog
+from src.layer3_detectors.common import hog_detect, new_hog, shrink_boxes
 
 
 class HogOpenCVDetector:
@@ -14,4 +14,6 @@ class HogOpenCVDetector:
         self.hog.setSVMDetector(cv2.HOGDescriptor_getDefaultPeopleDetector())
 
     def predict(self, img: np.ndarray) -> np.ndarray:
-        return hog_detect(self.hog, img, self.params)
+        # quét và NMS trên cửa sổ đầy đủ, chỉ thu box ở đầu ra (hard negative mining lúc train dùng cửa sổ đầy đủ)
+        dets = hog_detect(self.hog, img, self.params)
+        return shrink_boxes(dets, self.params["box_shrink_w"], self.params["box_shrink_h"])

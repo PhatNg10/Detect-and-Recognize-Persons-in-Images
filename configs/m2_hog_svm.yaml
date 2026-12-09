@@ -7,6 +7,8 @@ detect:
   scale: 1.05             # hệ số thu nhỏ giữa hai tầng của tháp ảnh
   hit_threshold: 0.0      # chỉ giữ cửa sổ có điểm SVM lớn hơn giá trị này
   nms_iou: 0.45           # NMS: bỏ box trùng box điểm cao hơn với IoU lớn hơn giá trị này
+  box_shrink_w: 0.6       # thu chiều rộng box đầu ra (cửa sổ 64 px, người rộng khoảng 32-40 px)
+  box_shrink_h: 0.75      # thu chiều cao box đầu ra (cửa sổ 128 px, người cao khoảng 96 px)
 train:
   # mẫu dương
   max_pos: 6000           # số box người tối đa lấy làm mẫu dương (chọn ngẫu nhiên theo seed)
