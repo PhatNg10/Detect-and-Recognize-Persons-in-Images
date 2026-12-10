@@ -4,6 +4,7 @@ Chạy (PowerShell, tại thư mục repo):
     $env:PYTHONIOENCODING = "utf-8"
     M1: python scripts/layer4_track.py configs/run_track.yaml configs/deepsort.yaml --config configs/m1_hog_opencv.yaml
     M2: python scripts/layer4_track.py configs/run_track.yaml configs/deepsort.yaml --checkpoint checkpoints/m2_hog_svm_raw_<thời gian>
+    M3: --config configs/m3_rtdetr.yaml (pretrained COCO) hoặc --checkpoint checkpoints/m3_rtdetr_<...>
     Video riêng: thêm --video <đường dẫn video> (bỏ qua danh sách sequences trong config, không chấm điểm)
 
 Phải chạy layer5_evaluate_detection.py cho detector đó trước: ngưỡng điểm lấy từ
@@ -108,8 +109,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("run_config", type=Path)
     ap.add_argument("tracker_config", type=Path)
-    ap.add_argument("--config", type=Path, help="config mô hình (M1)")
-    ap.add_argument("--checkpoint", type=Path, help="thư mục checkpoint (M2)")
+    ap.add_argument("--config", type=Path, help="config mô hình (M1, M3 pretrained)")
+    ap.add_argument("--checkpoint", type=Path, help="thư mục checkpoint (M2, M3 fine-tune)")
     ap.add_argument("--video", type=Path, help="video riêng để demo, thay cho các sequence MOT17")
     args = ap.parse_args()
     run_cfg = yaml.safe_load(args.run_config.read_text(encoding="utf-8"))

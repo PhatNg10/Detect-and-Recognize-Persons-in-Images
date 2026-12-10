@@ -4,6 +4,8 @@ Chạy (PowerShell, tại thư mục repo):
     $env:PYTHONIOENCODING = "utf-8"
     M1: python scripts/layer5_predict_detection.py configs/run_eval_detection.yaml --config configs/m1_hog_opencv.yaml
     M2: python scripts/layer5_predict_detection.py configs/run_eval_detection.yaml --checkpoint checkpoints/m2_hog_svm_raw_<thời gian>
+    M3 pretrained COCO: python scripts/layer5_predict_detection.py configs/run_eval_detection.yaml --config configs/m3_rtdetr.yaml
+    M3 fine-tune: python scripts/layer5_predict_detection.py configs/run_eval_detection.yaml --checkpoint checkpoints/m3_rtdetr_raw_aug_960_<thời gian>
 Bản enhance: dùng configs/run_eval_detection_enh.yaml (ảnh đọc từ dataset/widerperson_enhanced, đã enhance sẵn).
 Sau đó chấm điểm bằng scripts/layer5_evaluate_detection.py <run_name>.
 """
@@ -29,14 +31,23 @@ def machine_info() -> dict:
     """Thông tin máy để đọc đúng số liệu tốc độ (không ghi tên máy hay tên người dùng)."""
     return {"platform": platform.platform(), "processor": platform.processor() or platform.machine(),
             "cpu_count": os.cpu_count(), "opencv": cv2.__version__, "python": platform.python_version(),
-            "on_kaggle": bool(os.environ.get("KAGGLE_KERNEL_RUN_TYPE"))}
+            "on_kaggle": bool(os.environ.get("KAGGLE_KERNEL_RUN_TYPE")), "gpu": gpu_name()}
+
+
+def gpu_name() -> str | None:
+    """Tên GPU nếu có (M3 chạy trên GPU; M1, M2 chỉ dùng CPU nên cột này chỉ để tham khảo)."""
+    try:
+        import torch
+    except ImportError:
+        return None
+    return torch.cuda.get_device_name(0) if torch.cuda.is_available() else None
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("run_config", type=Path)
-    ap.add_argument("--config", type=Path, help="config mô hình (M1)")
-    ap.add_argument("--checkpoint", type=Path, help="thư mục checkpoint (M2)")
+    ap.add_argument("--config", type=Path, help="config mô hình (M1, M3 pretrained)")
+    ap.add_argument("--checkpoint", type=Path, help="thư mục checkpoint (M2, M3 fine-tune)")
     args = ap.parse_args()
     run_cfg = yaml.safe_load(args.run_config.read_text(encoding="utf-8"))
     det, run_name, info = load_detector(args.config, args.checkpoint, run_cfg["enhance"])

@@ -1,0 +1,21 @@
+# M3: RT-DETR (Ultralytics). Tham số nội bộ của mô hình; imgsz, epoch, batch, enhance, augment nằm ở config chạy.
+model: m3_rtdetr
+pretrained_weights: rtdetr-l.pt   # trọng số pretrained COCO, Ultralytics tự tải lần đầu
+optimizer: auto                   # để Ultralytics tự chọn optimizer và learning rate; giá trị thực tế ghi vào config.yaml
+workers: 4                        # số tiến trình nạp dữ liệu (Kaggle có 4 nhân CPU)
+oom_fallback_imgsz: [800, 640]    # hết VRAM thì lần lượt thử các imgsz này
+detect:
+  conf: 0.001                     # giữ gần như mọi box để tính AP; ngưỡng dùng thật do tầng 5 chọn trên val
+  max_det: 300                    # bằng số query của RT-DETR (tối đa 300 box mỗi ảnh)
+  half: true                      # suy luận half precision trên GPU (bị bỏ qua trên CPU)
+  imgsz_pretrained: 640           # imgsz khi chấm bản pretrained COCO (bản gốc, không train)
+augment_off:                      # giá trị đặt khi config chạy có augment: false (tắt augmentation online)
+  mosaic: 0.0
+  fliplr: 0.0
+  hsv_h: 0.0
+  hsv_s: 0.0
+  hsv_v: 0.0
+  scale: 0.0
+  translate: 0.0
+  erasing: 0.0
+  auto_augment: null
