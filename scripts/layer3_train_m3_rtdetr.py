@@ -5,8 +5,8 @@ Chạy (cần GPU; trên Kaggle dùng notebooks/kaggle_m3_rtdetr.ipynb):
     $env:PYTHONIOENCODING = "utf-8"
     python scripts/layer3_train_m3_rtdetr.py configs/run_train_m3_raw.yaml configs/m3_rtdetr.yaml
 
-Thư mục checkpoint gồm weights/best.pt (trọng số tốt nhất theo mAP trên val), results.csv và results.png
-(loss, precision, recall, mAP theo từng epoch), args.yaml (toàn bộ tham số Ultralytics đã dùng),
+Thư mục checkpoint gồm weights/best.pt (trọng số tốt nhất theo mAP trên val), results.csv và biểu đồ
+results.png hoặc results.svg tùy bản Ultralytics (loss, precision, recall, mAP theo từng epoch), args.yaml (toàn bộ tham số Ultralytics đã dùng),
 config.yaml (config chạy + config mô hình + thống kê train) và train_log.txt.
 imgsz trong tên thư mục là imgsz thực dùng (có thể nhỏ hơn config nếu hết VRAM).
 """
@@ -55,6 +55,8 @@ def main() -> None:
     (out / CONFIG_FILE).write_text(
         yaml.safe_dump({"run": run_cfg, "model": model_cfg, "train_stats": stats},
                        sort_keys=False, allow_unicode=True), encoding="utf-8")
+    if stats["stopped_on_nan_epoch"]:
+        log(f"Loss NaN ở epoch {stats['stopped_on_nan_epoch']}, checkpoint dùng best.pt của epoch {stats['best_epoch']}")
     log(f"Xong trong {stats['seconds']} s ({stats['epochs_done']} epoch). Checkpoint: {out}")
     (out / "train_log.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 

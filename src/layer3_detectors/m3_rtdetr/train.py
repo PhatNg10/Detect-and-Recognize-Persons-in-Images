@@ -34,6 +34,33 @@ def time_guard(limit_hours: float, log):
     return on_fit_epoch_end
 
 
+class NanStop(Exception):
+    """Trọng số mô hình đã thành NaN/Inf: dừng train ngay, giữ best.pt của các epoch trước."""
+
+
+def nan_guard(log):
+    """Callback cuối phần train của mỗi epoch (trước validate và trước khi lưu last.pt, best.pt).
+
+    Khi loss thành NaN, Ultralytics 8.4 vẫn train tiếp vài epoch rồi mới thử nạp lại last.pt, mà last.pt lúc đó đã
+    lưu trọng số hỏng, nên phiên Kaggle mất thêm hàng giờ rồi báo lỗi và không còn output. Ở đây chỉ kiểm tra trọng
+    số: loss trung bình có thể NaN do một batch tràn số fp16 mà GradScaler đã bỏ qua bước cập nhật, khi đó trọng
+    số vẫn tốt và không cần dừng.
+    """
+
+    def on_train_epoch_end(trainer):
+        bad = any(not torch.isfinite(p).all() for p in trainer.model.parameters())
+        if bad:
+            log(f"Trọng số thành NaN/Inf ở epoch {trainer.epoch + 1}: dừng train, giữ best.pt của các epoch trước")
+            raise NanStop(trainer.epoch + 1)
+
+    return on_train_epoch_end
+
+
+def find_results_plot(out_dir: Path) -> str | None:
+    """Biểu đồ loss, mAP theo epoch: Ultralytics bản cũ lưu results.png, bản 8.4.2xx lưu results.svg."""
+    return next((n for n in ("results.png", "results.svg") if (out_dir / n).exists()), None)
+
+
 def recorder(actual: dict):
     """Ghi giá trị thực dùng: optimizer=auto thì Ultralytics tự chọn optimizer, lr (args.yaml vẫn ghi auto),
     và nếu hết VRAM ở epoch đầu thì Ultralytics tự giảm batch."""
@@ -50,12 +77,13 @@ def recorder(actual: dict):
 
 
 def train(ds_dir: Path, run_cfg: dict, model_cfg: dict, out_dir: Path, log=print) -> dict:
-    """Train vào out_dir (Ultralytics ghi weights/, results.csv, results.png...). Trả về thống kê train."""
+    """Train vào out_dir (Ultralytics ghi weights/, results.csv, biểu đồ results...). Trả về thống kê train."""
     from ultralytics import RTDETR
 
     aug = {} if run_cfg["augment"] else model_cfg["augment_off"]
     sizes = [run_cfg["imgsz"]] + [s for s in model_cfg["oom_fallback_imgsz"] if s < run_cfg["imgsz"]]
     last_err = None
+    nan_epoch = None
     for imgsz in sizes:
         if out_dir.exists():
             shutil.rmtree(out_dir)  # lần thử trước hết VRAM: xóa kết quả dở
@@ -63,6 +91,7 @@ def train(ds_dir: Path, run_cfg: dict, model_cfg: dict, out_dir: Path, log=print
         try:
             model = RTDETR(model_cfg["pretrained_weights"])
             model.add_callback("on_fit_epoch_end", time_guard(run_cfg["time_limit_hours"], log))
+            model.add_callback("on_train_epoch_end", nan_guard(log))
             actual = {}
             start_cb, end_cb = recorder(actual)
             model.add_callback("on_train_start", start_cb)
@@ -73,6 +102,16 @@ def train(ds_dir: Path, run_cfg: dict, model_cfg: dict, out_dir: Path, log=print
                 workers=model_cfg["workers"], optimizer=model_cfg["optimizer"],
                 project=str(out_dir.parent), name=out_dir.name, exist_ok=True, plots=True, verbose=True, **aug,
             )
+            break
+        except NanStop as e:
+            if not (out_dir / "weights" / "best.pt").exists():
+                raise RuntimeError("Trọng số thành NaN trước khi có best.pt nào") from e
+            nan_epoch = e.args[0]
+            try:  # Ultralytics bỏ qua bước vẽ biểu đồ cuối khi train bị ngắt
+                from ultralytics.utils.plotting import plot_results
+                plot_results(file=out_dir / "results.csv")
+            except Exception as pe:  # noqa: BLE001 - thiếu biểu đồ không làm hỏng checkpoint
+                log(f"Không vẽ được biểu đồ results: {pe}")
             break
         except Exception as e:  # noqa: BLE001 - chỉ nuốt lỗi hết bộ nhớ, lỗi khác ném lại
             if not is_oom(e):
@@ -93,4 +132,5 @@ def train(ds_dir: Path, run_cfg: dict, model_cfg: dict, out_dir: Path, log=print
             "batch_requested": run_cfg["batch"], "batch_used": actual.get("batch_used"),
             "optimizer": actual.get("optimizer"), "lr0": actual.get("lr0"), "momentum": actual.get("momentum"),
             "weight_decay": args.get("weight_decay"), "epochs_requested": run_cfg["epochs"],
-            "results_csv": "results.csv", "results_png": "results.png", "config_file": CONFIG_FILE}
+            "stopped_on_nan_epoch": nan_epoch,
+            "results_csv": "results.csv", "results_plot": find_results_plot(out_dir), "config_file": CONFIG_FILE}

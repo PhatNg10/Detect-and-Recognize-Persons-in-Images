@@ -1,5 +1,5 @@
 # Config chạy: fine-tune M3 (RT-DETR). Cặp với configs/m3_rtdetr.yaml. Bản chính, dữ liệu enhance.
-seed: 0                   # seed của Ultralytics (chia batch, augmentation)
+seed: 1                   # seed của Ultralytics (chia batch, augmentation). Bản raw dùng 0; seed 0 gây loss NaN ở epoch 19 khi train bản enh (16/12) nên đổi 1
 enhance: true            # true: train trên dataset/widerperson_enhanced (đánh giá cũng phải dùng bản enhance)
 augment: true            # false: tắt augmentation online (chỉ dùng cho ablation)
 imgsz: 960               # cạnh ảnh đưa vào mô hình
