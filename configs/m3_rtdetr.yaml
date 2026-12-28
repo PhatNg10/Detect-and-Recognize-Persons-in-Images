@@ -3,6 +3,7 @@ model: m3_rtdetr
 pretrained_weights: rtdetr-l.pt   # trọng số pretrained COCO, Ultralytics tự tải lần đầu
 optimizer: auto                   # để Ultralytics tự chọn optimizer và learning rate; giá trị thực tế ghi vào config.yaml
 workers: 4                        # số tiến trình nạp dữ liệu (Kaggle có 4 nhân CPU)
+encoder_fp32: true                # khi train, chạy lớp attention của encoder ở fp32 để không tràn số fp16 (gây mAP = 0)
 oom_fallback_imgsz: [800, 640]    # hết VRAM thì lần lượt thử các imgsz này
 detect:
   conf: 0.001                     # giữ gần như mọi box để tính AP; ngưỡng dùng thật do tầng 5 chọn trên val

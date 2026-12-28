@@ -34,23 +34,47 @@ def time_guard(limit_hours: float, log):
     return on_fit_epoch_end
 
 
+def encoder_in_fp32() -> None:
+    """Chạy lớp attention của encoder (AIFI) ở fp32 khi train bằng AMP; các lớp khác vẫn fp16.
+
+    Trong lúc train, tích query x key của lớp này có thể vượt 65504 (giới hạn fp16) và cho ra NaN. GradScaler bỏ qua
+    bước cập nhật trọng số, nhưng thống kê BatchNorm của các lớp phía sau đã nhận NaN và không tự phục hồi: loss train
+    vẫn bình thường, còn mAP trên val bằng 0 (abl_raw_noaug ngày 25/12). Sửa ở mức class để bản EMA dùng khi
+    validate cũng được áp dụng và checkpoint vẫn lưu, nạp như bình thường.
+    """
+    from ultralytics.nn.modules.transformer import AIFI
+
+    if getattr(AIFI.forward, "fp32", False):
+        return
+    original = AIFI.forward
+
+    def forward(self, x):
+        if next(self.parameters()).dtype != torch.float32:  # mô hình đã chuyển hẳn sang fp16 để suy luận
+            return original(self, x)
+        with torch.autocast(x.device.type, enabled=False):
+            return original(self, x.float())
+
+    forward.fp32 = True
+    AIFI.forward = forward
+
+
 class NanStop(Exception):
-    """Trọng số mô hình đã thành NaN/Inf: dừng train ngay, giữ best.pt của các epoch trước."""
+    """Trọng số hoặc thống kê BatchNorm của mô hình đã thành NaN/Inf: dừng train ngay, giữ best.pt của các epoch trước."""
 
 
 def nan_guard(log):
     """Callback cuối phần train của mỗi epoch (trước validate và trước khi lưu last.pt, best.pt).
 
     Khi loss thành NaN, Ultralytics 8.4 vẫn train tiếp vài epoch rồi mới thử nạp lại last.pt, mà last.pt lúc đó đã
-    lưu trọng số hỏng, nên phiên Kaggle mất thêm hàng giờ rồi báo lỗi và không còn output. Ở đây chỉ kiểm tra trọng
-    số: loss trung bình có thể NaN do một batch tràn số fp16 mà GradScaler đã bỏ qua bước cập nhật, khi đó trọng
-    số vẫn tốt và không cần dừng.
+    lưu trọng số hỏng, nên phiên Kaggle mất thêm hàng giờ rồi báo lỗi và không còn output. Ở đây kiểm tra trọng số
+    và thống kê BatchNorm (buffer), không kiểm tra loss: loss trung bình có thể NaN do một batch tràn số fp16 mà
+    GradScaler đã bỏ qua bước cập nhật, khi đó trọng số vẫn tốt và không cần dừng.
     """
 
     def on_train_epoch_end(trainer):
-        bad = any(not torch.isfinite(p).all() for p in trainer.model.parameters())
+        bad = any(not torch.isfinite(v).all() for v in trainer.model.state_dict().values())
         if bad:
-            log(f"Trọng số thành NaN/Inf ở epoch {trainer.epoch + 1}: dừng train, giữ best.pt của các epoch trước")
+            log(f"Trọng số hoặc thống kê BatchNorm thành NaN/Inf ở epoch {trainer.epoch + 1}: dừng train, giữ best.pt của các epoch trước")
             raise NanStop(trainer.epoch + 1)
 
     return on_train_epoch_end
@@ -80,6 +104,8 @@ def train(ds_dir: Path, run_cfg: dict, model_cfg: dict, out_dir: Path, log=print
     """Train vào out_dir (Ultralytics ghi weights/, results.csv, biểu đồ results...). Trả về thống kê train."""
     from ultralytics import RTDETR
 
+    if model_cfg["encoder_fp32"]:
+        encoder_in_fp32()
     aug = {} if run_cfg["augment"] else model_cfg["augment_off"]
     sizes = [run_cfg["imgsz"]] + [s for s in model_cfg["oom_fallback_imgsz"] if s < run_cfg["imgsz"]]
     last_err = None
