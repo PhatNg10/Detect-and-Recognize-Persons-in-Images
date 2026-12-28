@@ -1,0 +1,5 @@
+run_name,model,enhance,threshold,AP50,AP50_95,recall,MR2,AP50_dark,AP50_occluded,AP50_small,AP50_medium,AP50_large,count_MAE,ms_per_image,fps,on_kaggle
+m3_rtdetr_raw_aug_640_20261224_003943,m3_rtdetr_ft,False,0.49854,0.8085,0.5010,0.9186,0.6428,0.8298,0.7787,0.5885,0.8945,0.9616,5.247,34.7,28.84,False
+m3_rtdetr_enh_noaug_640_20261225_002427,m3_rtdetr_ft,True,0.56934,0.7837,0.4817,0.9054,0.6676,0.7886,0.7520,0.5491,0.8792,0.9526,6.344,34.3,29.20,False
+m3_rtdetr_raw_noaug_640_20261226_234832,m3_rtdetr_ft,False,0.54590,0.7873,0.4831,0.9090,0.6576,0.7983,0.7564,0.5510,0.8813,0.9538,6.160,32.8,30.49,False
+m3_rtdetr_enh_aug_640_20261227_050453,m3_rtdetr_ft,True,0.50244,0.8103,0.5036,0.9226,0.6428,0.8223,0.7802,0.5891,0.8953,0.9653,5.503,54.6,18.30,False

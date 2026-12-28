@@ -11,4 +11,4 @@ setuptools<81                  # deep-sort-realtime còn import pkg_resources (s
 torchreid>=0.2.5               # OSNet cho Re-ID
 trackeval @ git+https://github.com/JonathonLuiten/TrackEval.git  # bộ chấm MOTChallenge (HOTA, MOTA, IDF1)
 # M3
-ultralytics>=8.4               # RT-DETR (AGPL-3.0), tự tải trọng số rtdetr-l.pt lần đầu
+ultralytics==8.4.250           # RT-DETR (AGPL-3.0), tự tải trọng số rtdetr-l.pt lần đầu

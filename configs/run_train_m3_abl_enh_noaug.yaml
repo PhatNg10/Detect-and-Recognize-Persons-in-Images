@@ -5,5 +5,5 @@ augment: false            # false: tắt augmentation online (chỉ dùng cho ab
 imgsz: 640               # cạnh ảnh đưa vào mô hình
 epochs: 30               # số epoch tối đa
 patience: 30             # dừng sớm khi chừng này epoch liền mAP trên val không cải thiện
-batch: 8                  # số ảnh mỗi bước
+batch: 4                  # số ảnh mỗi bước (GPU 6 GB; batch 8 cần 7 GB). Ultralytics cộng dồn gradient tới 64 ảnh nên bước cập nhật như batch 8
 time_limit_hours: 10.5    # dừng ở cuối epoch nếu thêm một epoch sẽ vượt số giờ này (để kịp chấm trong phiên Kaggle 12 giờ)
