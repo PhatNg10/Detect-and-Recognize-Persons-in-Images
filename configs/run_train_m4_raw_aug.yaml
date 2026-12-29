@@ -1,0 +1,9 @@
+# Config chạy: fine-tune M4 (YOLO26m). Cặp với configs/m4_yolo26m.yaml. Cùng thiết lập với run_train_m3_abl_raw_aug.yaml để so sánh.
+seed: 0                   # seed của Ultralytics (chia batch, augmentation)
+enhance: false           # true: train trên dataset/widerperson_enhanced (đánh giá cũng phải dùng bản enhance)
+augment: true            # false: tắt augmentation online (chỉ dùng cho ablation)
+imgsz: 640               # cạnh ảnh đưa vào mô hình
+epochs: 30               # số epoch tối đa
+patience: 30             # dừng sớm khi chừng này epoch liền mAP trên val không cải thiện
+batch: 4                  # số ảnh mỗi bước, bằng M3. Ultralytics cộng dồn gradient tới 64 ảnh
+time_limit_hours: 10.5    # dừng ở cuối epoch nếu thêm một epoch sẽ vượt số giờ này
