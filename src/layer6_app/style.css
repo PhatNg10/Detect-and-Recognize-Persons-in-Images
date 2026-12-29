@@ -1,0 +1,74 @@
+/* Giao diện "dashboard menu trái": nền xám nhạt, menu xanh đậm, thẻ trắng viền mảnh */
+.gradio-container { background: #f3f5f8 !important; color: #182433; padding: 0 !important; max-width: none !important; }
+.gradio-container .main.fillable, .gradio-container main.contain, .gradio-container main { padding: 0 !important; max-width: none !important; }
+.gradio-container .html-container { padding: 0 !important; }
+#shell { gap: 0; align-items: stretch; min-height: 100vh; }
+#side { background: #182433; padding: 22px 14px; gap: 4px; flex: 0 0 220px; }
+#side .brand { color: #fff; font-size: 18px; font-weight: 700; padding: 0 14px 16px; }
+#side button.nav { justify-content: flex-start; text-align: left; min-height: 44px; border: 0; box-shadow: none; font-weight: 500; }
+#side button.nav.secondary { background: none; color: #c6cede; }
+#side button.nav.secondary:hover { background: #24344a; color: #fff; }
+#side button.nav.primary { background: #2d6be0; color: #fff; }
+#main { padding: 22px 28px; min-width: 0; }
+#main h1 { font-size: 24px; font-weight: 700; margin: 0; color: #182433; }
+#main h3 { font-size: 16px; font-weight: 600; margin: 0 0 8px; color: #182433; }
+.page { gap: 14px; }
+
+.top { align-items: flex-end; }
+.top > :first-child { flex: 1 1 220px; }
+.top > .form { flex: 0 1 400px; min-width: 260px; background: none; border: 0; }
+.top.wide > .form { flex-basis: 700px; }
+.top .pick { flex: 1 1 260px; }
+.top .go { flex: 0 0 auto; min-width: 110px !important; min-height: 44px; }
+
+.card, .kpi { background: #fff; border: 1px solid #dfe3ea; border-radius: 6px; padding: 16px 18px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+.kpi { display: flex; flex-direction: column; }
+.kpi span, .kpi small { color: #51607a; font-size: 14px; }
+.kpi small { min-height: 1.5em; }
+.kpi strong { font-size: 32px; line-height: 1.25; color: #182433; }
+.kpi.big { flex-direction: row; align-items: baseline; gap: 10px; border: 0; padding: 0; }
+.kpi.big strong { font-size: 52px; color: #1d5fd1; }
+.note { margin: 4px 0; font-size: 14px; line-height: 1.5; color: #3c4a61; }
+
+.people { max-height: 420px; overflow-y: auto; }
+.bars { display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.bars > div { display: grid; grid-template-columns: minmax(74px, auto) 1fr 48px; gap: 10px; align-items: center; }
+.bars span { overflow-wrap: anywhere; }
+.bars i { height: 10px; background: #e6eaf1; border-radius: 5px; overflow: hidden; }
+.bars b { display: block; height: 100%; background: #1d5fd1; border-radius: 5px; }
+.bars strong { text-align: right; font-variant-numeric: tabular-nums; }
+section.card .bars > div { grid-template-columns: minmax(0, 250px) 1fr 48px; }
+
+#live img { width: 100%; height: 100%; object-fit: contain; }
+#steps .wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+#steps label { min-height: 48px; background: #fff; border: 1px solid #dfe3ea; }
+#steps label.selected { background: #2d6be0; color: #fff; border-color: #2d6be0; }
+.hist { flex: 1 1 380px; background: #fff; border: 1px solid #dfe3ea; border-radius: 6px; padding: 14px 16px; }
+.hist h4 { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: #182433; }
+.hist svg { display: block; width: 100%; height: 110px; background: #f3f5f8; }
+.hist rect { fill: #1d5fd1; }
+.hist line { stroke: #d92626; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.hist polyline { fill: none; stroke: #1d5fd1; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.hist .ends { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: #51607a; margin-top: 6px; }
+
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.scroll { overflow-x: auto; }
+.scroll table, .scroll thead, .scroll tbody, .scroll tr { border: 0 !important; }
+.scroll table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.scroll th, .scroll td { padding: 9px 10px; text-align: right; border: 0 !important; border-bottom: 1px solid #e6eaf1 !important; }
+.scroll th { font-weight: 600; color: #51607a; vertical-align: bottom; }
+.scroll th:first-child, .scroll td:first-child { text-align: left; min-width: 230px; }
+
+/* Gradio 6 luôn ghi tiêu đề thông báo bằng tiếng Anh, tham số title không có tác dụng: thay chữ bằng CSS */
+.toast-title.error, .toast-title.warning { font-size: 0 !important; }
+.toast-title.error::after { content: "Lỗi"; font-size: 16px; }
+.toast-title.warning::after { content: "Thông báo"; font-size: 16px; }
+
+@media (max-width: 800px) {
+  #shell { flex-wrap: wrap; }
+  #side { flex: 1 1 100%; flex-direction: row; flex-wrap: wrap; }
+  #side .nav { flex: 1 1 140px; }
+  #main { padding: 16px; }
+  .two { grid-template-columns: minmax(0, 1fr); }
+}
