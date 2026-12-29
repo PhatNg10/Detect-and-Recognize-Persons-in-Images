@@ -12,9 +12,9 @@ download_models: true          # tải các mô hình dưới đây từ GitHub 
 release_repo: PhatNg10/Detect-and-Recognize-Persons-in-Images
 release_tag: models-v1
 published_models:              # name là tên lần train; sha256 để kiểm tra file tải về còn nguyên
-  - {name: m3_rtdetr_enh_aug_640_20261227_050453, sha256: 252ef541d4ed11ca333a2f766c9190954760ee2cd24e0593469f6900f42a3d86}
-  - {name: m3_rtdetr_raw_aug_640_20261224_003943, sha256: 2e1abacbbb22ba8d674cca7e405366e2b1f6655d842ca4a81060bd151e53a830}
-  - {name: m4_yolo26m_raw_aug_640_20261228_232959, sha256: f4e0ba4f0d722e2d6cc94353bfd692bb12423b5d90d7a5e7590d872fb8b890b9}
+  - {name: m3_rtdetr_enh_aug_640_20261227_050453, sha256: 0e72fe515845abadde634e866c6f9e952ff644494756b69642342fc897733f9c}
+  - {name: m3_rtdetr_raw_aug_640_20261224_003943, sha256: b7c71851e90edbf647bbe686b18a9325421f3dc4f93aef8de2904dcda2cbbaee}
+  - {name: m4_yolo26m_raw_aug_640_20261228_232959, sha256: 4fc60383d94ac184a6fa83f748089a0782fe43dce14d8c942c0ff343dfa5987a}
 default_image_model: m3_rtdetr   # họ mô hình chọn sẵn ở trang ảnh, Re-ID (lấy bản có AP50 cao nhất)
 default_video_model: m4_yolo26m  # họ mô hình chọn sẵn ở trang video (nhanh hơn)
 models_in_memory: 3            # số mô hình giữ cùng lúc trong bộ nhớ, quá thì bỏ cái lâu chưa dùng
