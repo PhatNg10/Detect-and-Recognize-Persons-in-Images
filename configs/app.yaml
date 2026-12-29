@@ -1,0 +1,45 @@
+# Config app demo tầng 6 (scripts/layer6_app.py)
+server_port: 7860              # mở app ở http://127.0.0.1:<cổng>
+open_browser: true             # tự mở trình duyệt khi app sẵn sàng
+
+# Mô hình. Checkpoint trong checkpoints/ được tự liệt kê, enhance đọc từ config.yaml của từng checkpoint.
+builtin_models:                # mô hình không có checkpoint (train sẵn); model là tên file config mô hình
+  - {model: m1_hog_opencv, enhance: false}
+  - {model: m1_hog_opencv, enhance: true}
+  - {model: m3_rtdetr, enhance: false}
+  - {model: m4_yolo26m, enhance: false}
+download_models: true          # tải các mô hình dưới đây từ GitHub Releases nếu máy chưa có
+release_repo: PhatNg10/Detect-and-Recognize-Persons-in-Images
+release_tag: models-v1
+published_models:              # name là tên lần train; sha256 để kiểm tra file tải về còn nguyên
+  - {name: m3_rtdetr_enh_aug_640_20261227_050453, sha256: 252ef541d4ed11ca333a2f766c9190954760ee2cd24e0593469f6900f42a3d86}
+  - {name: m3_rtdetr_raw_aug_640_20261224_003943, sha256: 2e1abacbbb22ba8d674cca7e405366e2b1f6655d842ca4a81060bd151e53a830}
+  - {name: m4_yolo26m_raw_aug_640_20261228_232959, sha256: f4e0ba4f0d722e2d6cc94353bfd692bb12423b5d90d7a5e7590d872fb8b890b9}
+default_image_model: m3_rtdetr   # họ mô hình chọn sẵn ở trang ảnh, Re-ID (lấy bản có AP50 cao nhất)
+default_video_model: m4_yolo26m  # họ mô hình chọn sẵn ở trang video (nhanh hơn)
+models_in_memory: 3            # số mô hình giữ cùng lúc trong bộ nhớ, quá thì bỏ cái lâu chưa dùng
+fallback_threshold: 0.5        # ngưỡng điểm khi mô hình chưa có kết quả trong benchmarks/detection/
+slider_max_hog: 3.0            # M1, M2: điểm là khoảng cách tới siêu phẳng SVM, không nằm trong 0..1
+slider_max_deep: 1.0           # M3, M4: điểm nằm trong 0..1
+label_max_people: 30           # đông hơn số này thì chỉ vẽ box, không ghi điểm lên ảnh cho đỡ rối
+
+# Trang so sánh
+compare_columns: 4             # số mô hình tối đa đặt cạnh nhau
+
+# Trang video, webcam
+camera_index: 0                # số thứ tự webcam (0 là webcam mặc định)
+video_max_side: 960            # thu nhỏ khung hình nếu cạnh dài lớn hơn giá trị này; null = giữ nguyên
+video_max_frames: null         # giới hạn số khung xử lý; null = tới hết video hoặc tới khi bấm Dừng
+video_preview_every: 2         # cập nhật hình trên giao diện sau mỗi bao nhiêu khung
+video_default_fps: 25          # FPS của video ghi ra khi nguồn là webcam hoặc file không ghi FPS
+fps_window: 30                 # FPS hiển thị là trung bình của bấy nhiêu khung gần nhất
+
+# Trang Re-ID
+reid_embedder: default         # default (MobileNetV2 của DeepSORT) | osnet; chỉ là lựa chọn ban đầu
+reid_top_k: 6                  # số người giống nhất hiển thị
+reid_batch_size: 32
+reid_gpu: true                 # dùng GPU nếu có
+reid_half: false
+
+# Trang benchmark
+benchmark_show_enhance: false  # true = hiện cả các lần train có enhance trong biểu đồ và bảng

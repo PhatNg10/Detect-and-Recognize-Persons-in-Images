@@ -41,3 +41,5 @@ BENCHMARK_DETECTION_DIR = BENCHMARKS_DIR / "detection"
 BENCHMARK_TRACKING_DIR = BENCHMARKS_DIR / "tracking"
 BENCHMARK_REID_DIR = BENCHMARKS_DIR / "reid"
 REPORTS_TRACKING_DIR = REPORTS_DIR / "tracking"  # video kết quả tracking
+# Tầng 6: video kết quả do app ghi ra
+REPORTS_APP_DIR = REPORTS_DIR / "app"
