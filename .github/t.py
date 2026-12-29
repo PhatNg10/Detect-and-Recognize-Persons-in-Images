@@ -20,3 +20,4 @@ run = pl.VideoRun(app.store, e, e.threshold, "v.mp4", cfg, app.tracker_cfg, pl.P
 for s in run.steps(): pass
 print("video", s.frame_no, s.n_total, run.has_video, run.out_path.stat().st_size)
 a = pl.find_people(app.store, e, img, e.threshold); print("reid", app.embed("default", *a).shape)
+assert sum(e.checkpoint is not None for e in app.models.values()) == 3 and pl.WIDERPERSON_ENHANCE_PARAMS.exists(), "missing published models"
